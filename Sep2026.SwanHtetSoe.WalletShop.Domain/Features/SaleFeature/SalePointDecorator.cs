@@ -26,13 +26,13 @@ namespace Sep2026.WalletShop.Features.SaleFeature
                 var purchases = await _inner.GetMyPurchases(dto.UserId.Value);
                 var user      = await _userService.GetById(dto.UserId.Value);
 
-                await AddPointForFirstPurchase(user, purchases);
+                await AwardPointsForFirstPurchase(user, purchases);
                 await AwardPointsForPurchase(user, purchases.LastOrDefault(), totalAmount: result.Value!.CalculateTotalAmount(dto.Qty));
             }
             return result;
         }
 
-        private async Task AddPointForFirstPurchase(UserDto? user, List<SaleDto> purchases)
+        private async Task AwardPointsForFirstPurchase(UserDto? user, List<SaleDto> purchases)
         {
             try
             {
