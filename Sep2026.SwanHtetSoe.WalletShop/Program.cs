@@ -18,10 +18,10 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddDbContext<WalletShopDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-builder.Services.Configure<PointApiSettings>(builder.Configuration.GetSection("PointApi"));
+builder.Services.Configure<PointApiSettings>(builder.Configuration.GetSection(PointApiConstants.ConfigSection));
 
 builder.Services.AddTransient<PointApiEnabledHandler>();
-builder.Services.AddHttpClient("PointApi", (sp, client) =>
+builder.Services.AddHttpClient(PointApiConstants.ClientName, (sp, client) =>
 {
     var settings = sp.GetRequiredService<IOptionsMonitor<PointApiSettings>>().CurrentValue;
     client.BaseAddress = new Uri(settings.BaseUrl);

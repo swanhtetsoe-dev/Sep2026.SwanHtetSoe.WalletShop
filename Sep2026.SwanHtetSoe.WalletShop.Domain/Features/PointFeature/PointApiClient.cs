@@ -6,19 +6,20 @@ namespace Sep2026.WalletShop.Domain.Features.PointFeature;
 
 public class PointApiClient : IPointApiClient
 {
-    private readonly IHttpClientFactory _httpClientFactory;
+    private readonly HttpClient _client;
+
+    private readonly JsonSerializerOptions _options = new() { PropertyNameCaseInsensitive = true };
 
     public PointApiClient(IHttpClientFactory httpClientFactory)
     {
-        _httpClientFactory = httpClientFactory;
+        _client = httpClientFactory.CreateClient(PointApiConstants.ClientName);
     }
 
     public async Task<Result> ProcessEventAsync(ProcessEventRequest request)
     {
         try
         {
-            var client = _httpClientFactory.CreateClient("PointApi");
-            var response = await client.PostAsJsonAsync("/api/v1/events/process", request);
+            var response = await _client.PostAsJsonAsync(PointApiConstants.Routes.ProcessEvent, request);
 
             if (IsDisabledResponse(response)) return Result.Disabled();
 
@@ -33,17 +34,15 @@ public class PointApiClient : IPointApiClient
     {
         try
         {
-            var client = _httpClientFactory.CreateClient("PointApi");
-            var response = await client.GetAsync($"/api/v1/accounts/lookup/{externalUserId}");
+            var response = await _client.GetAsync($"{PointApiConstants.Routes.AccountLookup}/{externalUserId}");
 
             if (IsDisabledResponse(response)) return Result<AccountBalanceResponse>.Disabled();
 
             if (!response.IsSuccessStatusCode)
                 return Result<AccountBalanceResponse>.Failure($"HTTP {(int)response.StatusCode}");
 
-            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
             var data = await JsonSerializer.DeserializeAsync<AccountBalanceResponse>(
-                              await response.Content.ReadAsStreamAsync(), options);
+                              await response.Content.ReadAsStreamAsync(), _options);
             return data is null
                 ? Result<AccountBalanceResponse>.Failure("Empty response")
                 : Result<AccountBalanceResponse>.Ok(data);
@@ -55,17 +54,15 @@ public class PointApiClient : IPointApiClient
     {
         try
         {
-            var client = _httpClientFactory.CreateClient("PointApi");
-            var response = await client.GetAsync("/api/v1/rewards/active");
+            var response = await _client.GetAsync(PointApiConstants.Routes.ActiveRewards);
 
             if (IsDisabledResponse(response)) return Result<List<RewardDto>>.Disabled();
 
             if (!response.IsSuccessStatusCode)
                 return Result<List<RewardDto>>.Failure($"HTTP {(int)response.StatusCode}");
 
-            var options = new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-            var data = await System.Text.Json.JsonSerializer.DeserializeAsync<List<RewardDto>>(
-                              await response.Content.ReadAsStreamAsync(), options);
+            var data = await JsonSerializer.DeserializeAsync<List<RewardDto>>(
+                              await response.Content.ReadAsStreamAsync(), _options);
             return data is null
                 ? Result<List<RewardDto>>.Failure("Empty response")
                 : Result<List<RewardDto>>.Ok(data);
@@ -77,8 +74,7 @@ public class PointApiClient : IPointApiClient
     {
         try
         {
-            var client = _httpClientFactory.CreateClient("PointApi");
-            var response = await client.PostAsJsonAsync("/api/v1/redemption/claim", request);
+            var response = await _client.PostAsJsonAsync(PointApiConstants.Routes.ClaimRedemption, request);
 
             if (IsDisabledResponse(response)) return Result.Disabled();
 
@@ -91,5 +87,5 @@ public class PointApiClient : IPointApiClient
 
     private static bool IsDisabledResponse(HttpResponseMessage response) =>
         response.StatusCode == HttpStatusCode.ServiceUnavailable &&
-        response.ReasonPhrase == "PointApi is disabled in configuration";
+        response.ReasonPhrase == PointApiConstants.DisabledReasonPhrase;
 }

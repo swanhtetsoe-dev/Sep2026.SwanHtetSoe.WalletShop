@@ -28,6 +28,6 @@ public class PointApiEnabledHandler : DelegatingHandler
     private static HttpResponseMessage BuildDisabledResponse() =>
         new HttpResponseMessage(HttpStatusCode.ServiceUnavailable)
         {
-            ReasonPhrase = "PointApi is disabled in configuration"
+            ReasonPhrase = PointApiConstants.DisabledReasonPhrase
         };
 }
