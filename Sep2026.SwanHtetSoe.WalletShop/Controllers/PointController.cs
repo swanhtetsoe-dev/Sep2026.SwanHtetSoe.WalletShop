@@ -64,8 +64,7 @@ public class PointController : ControllerBase
         ClaimRewardRequest claimRequest = new ClaimRewardRequest
         {
             ExternalUserId = user.UserCode,
-            RewardId       = requestModel.RewardId,
-            ReferenceId    = "claim-123"
+            RewardId       = requestModel.RewardId
         };
 
         IActionResult response = default!;
